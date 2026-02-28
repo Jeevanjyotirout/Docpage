@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WordLite – Document Editor</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       AUTH SCREEN
+  ════════════════════════════════════════════════ -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-bg-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="logo-icon">W</span>
+        <div>
+          <div class="auth-brand">WordLite</div>
+          <div class="auth-tagline">Your intelligent document workspace</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Sign In</button>
+        <button class="auth-tab" data-tab="signup">Sign Up</button>
+        <div class="auth-tab-indicator"></div>
+      </div>
+
+      <!-- Login Form -->
+      <div id="login-form" class="auth-form">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <div id="login-error" class="form-error hidden"></div>
+        <button class="btn-primary" onclick="handleLogin()">Sign In →</button>
+        <p class="auth-hint">Demo: sign up first, then sign in with same credentials.</p>
+      </div>
+
+      <!-- Signup Form -->
+      <div id="signup-form" class="auth-form hidden">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="signup-name" placeholder="Your Name" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="signup-email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="signup-password" placeholder="Min 6 characters" autocomplete="new-password" />
+        </div>
+        <div id="signup-error" class="form-error hidden"></div>
+        <button class="btn-primary" onclick="handleSignup()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN APP
+  ════════════════════════════════════════════════ -->
+  <div id="app-screen" class="app-screen hidden">
+
+    <!-- TOP NAV BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="sidebar-toggle" title="Toggle Sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-brand">
+          <span class="brand-icon">W</span>
+          <span class="brand-name">WordLite</span>
+        </div>
+        <div class="topbar-doc-title" id="topbar-doc-title">No document open</div>
+      </div>
+      <div class="topbar-right">
+        <div class="save-status" id="save-status">
+          <span class="save-dot"></span>
+          <span id="save-text">All saved</span>
+        </div>
+        <button class="icon-btn" id="theme-toggle" title="Toggle Dark Mode">
+          <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <div class="user-chip" id="user-chip">
+          <div class="user-avatar" id="user-avatar">U</div>
+          <span id="user-name-display">User</span>
+        </div>
+        <button class="btn-logout" id="logout-btn" title="Sign Out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <button class="btn-new-doc" id="new-doc-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Document
+          </button>
+        </div>
+        <div class="sidebar-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-input" placeholder="Search documents..." />
+        </div>
+        <div class="sidebar-section-label">MY DOCUMENTS</div>
+        <ul class="doc-list" id="doc-list">
+          <!-- Populated by JS -->
+        </ul>
+        <div class="sidebar-footer">
+          <div class="storage-info">
+            <div class="storage-bar"><div class="storage-fill" id="storage-fill"></div></div>
+            <span id="storage-text">0 documents</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- EDITOR PANEL -->
+      <main class="editor-panel" id="editor-panel">
+
+        <!-- Welcome Screen -->
+        <div class="welcome-screen" id="welcome-screen">
+          <div class="welcome-icon">📄</div>
+          <h2 class="welcome-title">Welcome to WordLite</h2>
+          <p class="welcome-subtitle">Select a document from the sidebar, or create a new one to get started.</p>
+          <button class="btn-primary welcome-btn" onclick="createNewDoc()">
+            ✨ Create New Document
+          </button>
+          <div class="welcome-features">
+            <div class="feature-chip">📝 Rich text editing</div>
+            <div class="feature-chip">💾 Auto-save</div>
+            <div class="feature-chip">📤 PDF export</div>
+            <div class="feature-chip">🌙 Dark mode</div>
+          </div>
+        </div>
+
+        <!-- Document Editor -->
+        <div class="editor-workspace hidden" id="editor-workspace">
+
+          <!-- FORMATTING TOOLBAR -->
+          <div class="toolbar" id="toolbar">
+            <div class="toolbar-group">
+              <button class="tool-btn" data-cmd="undo" title="Undo (Ctrl+Z)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+              </button>
+              <button class="tool-btn" data-cmd="redo" title="Redo (Ctrl+Y)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+              </button>
+            </div>
+            <div class="toolbar-divider"></div>
+
+            <div class="toolbar-group">
+              <select class="tool-select" id="font-family" title="Font Family">
+                <option value="Lora, Georgia, serif">Lora</option>
+                <option value="'DM Sans', sans-serif">DM Sans</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="'Times New Roman', serif">Times New Roman</option>
+                <option value="'JetBrains Mono', monospace">JetBrains Mono</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="Helvetica, sans-serif">Helvetica</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+                <option value="'Courier New', monospace">Courier New</option>
+              </select>
+              <select class="tool-select tool-select--sm" id="font-size" title="Font Size">
+                <option value="1">8px</option>
+                <option value="2">10px</option>
+                <option value="3" selected>12px</option>
+                <option value="4">14px</option>
+                <option value="5">18px</option>
+                <option value="6">24px</option>
+                <option value="7">36px</option>
+              </select>
+            </div>
+            <div class="toolbar-divider"></div>
+
+            <div class="toolbar-group">
+              <select class="tool-select" id="block-style" title="Text Style">
+                <option value="p">Paragraph</option>
+                <option value="h1">Heading 1</option>
+                <option value="h2">Heading 2</option>
+                <option value="h3">Heading 3</option>
+                <option value="h4">Heading 4</option>
+                <option value="blockquote">Quote</option>
+                <option value="pre">Code Block</option>
+              </select>
+            </div>
+            <div class="toolbar-divider"></div>
+
+            <div class="toolbar-group">
+              <button class="tool-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+              <button class="tool-btn" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+              <button class="tool-btn" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+              <button class="tool-btn" data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+              <button class="tool-btn" data-cmd="superscript" title="Superscript">X²</button>
+              <button class="tool-btn" data-cmd="subscript" title="Subscript">X₂</button>
+            </div>
+            <div class="toolbar-divider"></div>
+
+            <div class="toolbar-group">
+              <button class="tool-btn" data-cmd="justifyLeft" title="Align Left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+              </button>
+              <button class="tool-btn" data-cmd="justifyCenter" title="Align Center">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="10" x2="6" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="18" y1="18" x2="6" y2="18"/></svg>
+              </button>
+              <button class="tool-btn" data-cmd="justifyRight" title="Align Right">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
+              </button>
+              <button class="tool-btn" data-cmd="justifyFull" title="Justify">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="toolbar-divider"></div>
+
+            <div class="toolbar-group">
+              <button class="tool-btn" data-cmd="insertUnorderedList" title="Bullet List">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><line x1="5" y1="6" x2="5.01" y2="6"/><line x1="5" y1="12" x2="5.01" y2="12"/><line x1="5" y1="18" x2="5.01" y2="18"/></svg>
+              </button>
+              <button class="tool-btn" data-cmd="insertOrderedList" title="Numbered List">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+              </button>
+              <button class="tool-btn" data-cmd="indent" title="Indent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="18" x2="3" y2="18"/><polyline points="7 15 11 12 7 9"/></svg>
+              </button>
+              <button class="tool-btn" data-cmd="outdent" title="Outdent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="12" x2="11" y2="12"/><line x1="21" y1="18" x2="3" y2="18"/><polyline points="7 9 3 12 7 15"/></svg>
+              </button>
+            </div>
+            <div class="toolbar-divider"></div>
+
+            <div class="toolbar-group">
+              <div class="color-btn-wrap" title="Text Color">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                <input type="color" id="font-color" value="#1a1a2e" title="Text Color" />
+                <div class="color-underline" id="font-color-bar" style="background:#1a1a2e"></div>
+              </div>
+              <div class="color-btn-wrap" title="Highlight Color">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <input type="color" id="highlight-color" value="#fef08a" title="Highlight Color" />
+                <div class="color-underline" id="highlight-color-bar" style="background:#fef08a"></div>
+              </div>
+            </div>
+            <div class="toolbar-divider"></div>
+
+            <div class="toolbar-group">
+              <button class="tool-btn" id="insert-link-btn" title="Insert Link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </button>
+              <button class="tool-btn" id="insert-image-btn" title="Insert Image">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </button>
+              <button class="tool-btn" id="insert-table-btn" title="Insert Table">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+              </button>
+              <button class="tool-btn" id="insert-hr-btn" title="Insert Divider">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+            </div>
+            <div class="toolbar-divider"></div>
+
+            <div class="toolbar-group toolbar-group--right">
+              <div class="zoom-control">
+                <button class="zoom-btn" id="zoom-out">−</button>
+                <span id="zoom-display">100%</span>
+                <button class="zoom-btn" id="zoom-in">+</button>
+              </div>
+              <button class="tool-btn tool-btn--action" id="save-btn" title="Save (Ctrl+S)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save
+              </button>
+              <button class="tool-btn tool-btn--action" id="export-pdf-btn" title="Export PDF">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                PDF
+              </button>
+              <button class="tool-btn tool-btn--action" id="print-btn" title="Print">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- DOCUMENT TITLE + META -->
+          <div class="doc-header" id="doc-header">
+            <div class="doc-title-row">
+              <h1 class="doc-title" id="doc-title" contenteditable="true" spellcheck="false">Untitled Document</h1>
+            </div>
+            <div class="doc-meta">
+              <span id="doc-word-count">0 words</span>
+              <span class="meta-dot">·</span>
+              <span id="doc-char-count">0 characters</span>
+              <span class="meta-dot">·</span>
+              <span id="doc-last-saved">Not saved yet</span>
+            </div>
+          </div>
+
+          <!-- EDITOR CANVAS -->
+          <div class="editor-canvas-wrap">
+            <div class="editor-page-shadow"></div>
+            <div class="editor-page" id="editor-page" style="transform-origin:top center;">
+              <div
+                id="editor"
+                class="editor-content"
+                contenteditable="true"
+                spellcheck="true"
+              ></div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       TOAST CONTAINER
+  ════════════════════════════════════════════════ -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODALS
+  ════════════════════════════════════════════════ -->
+  <!-- Link Modal -->
+  <div class="modal-overlay hidden" id="link-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Insert Link</h3>
+        <button class="modal-close" onclick="closeModal('link-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Link Text</label>
+          <input type="text" id="link-text" placeholder="Display text" />
+        </div>
+        <div class="form-group">
+          <label>URL</label>
+          <input type="url" id="link-url" placeholder="https://example.com" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('link-modal')">Cancel</button>
+        <button class="btn-primary btn-sm" onclick="insertLink()">Insert Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Modal -->
+  <div class="modal-overlay hidden" id="image-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Insert Image</h3>
+        <button class="modal-close" onclick="closeModal('image-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Image URL</label>
+          <input type="url" id="image-url" placeholder="https://example.com/image.jpg" />
+        </div>
+        <div class="form-group">
+          <label>Alt Text (optional)</label>
+          <input type="text" id="image-alt" placeholder="Image description" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('image-modal')">Cancel</button>
+        <button class="btn-primary btn-sm" onclick="insertImage()">Insert Image</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-overlay hidden" id="delete-modal">
+    <div class="modal modal--sm">
+      <div class="modal-header">
+        <h3>Delete Document</h3>
+        <button class="modal-close" onclick="closeModal('delete-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-secondary)">Are you sure you want to delete <strong id="delete-doc-name"></strong>? This cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('delete-modal')">Cancel</button>
+        <button class="btn-danger" onclick="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
